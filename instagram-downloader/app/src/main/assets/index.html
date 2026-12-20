@@ -14,38 +14,45 @@
 .settings{display:none;margin-top:16px}.settings.show{display:block}.settings input{width:100%;padding:13px;border-radius:12px;border:1px solid #383744;background:#0a0a10;color:white;direction:ltr;text-align:left;font-size:11px}.settings button{margin-top:9px;border:1px solid #494052;border-radius:11px;padding:10px 14px;background:#292139;color:white;font:11px Tahoma}.foot{text-align:center;color:#666574;font-size:9px;margin-top:25px;line-height:2}
 </style></head>
 <body><main class="wrap">
-<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="white"/></svg></div><div><b>InstaSave</b><small>FAST • SIMPLE • PRIVATE</small></div></div><button class="iconbtn" id="settingsBtn" aria-label="تنظیمات">⚙</button></header>
+<header class="top"><div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1" fill="white"/></svg></div><div><b>InstaSave</b><small>FAST • SIMPLE • PRIVATE</small></div></div><span style="color:#9292a2;font-size:10px">PYTHON ENGINE</span></header>
 <section class="hero"><span class="eyebrow"><span class="dot"></span> دانلودر ساده اینستاگرام</span><h1>محتوات رو ذخیره کن<br><span style="background:linear-gradient(90deg,#ff78a1,#b58aff);background-clip:text;color:transparent">با چند لمس ساده</span></h1><p>لینک ریلز یا پست عمومی رو وارد کن و فایل قابل دانلود رو دریافت کن.</p></section>
 <section class="card"><label class="fieldlabel" for="url">لینک پست یا ریلز اینستاگرام</label><div class="inputrow"><input id="url" type="url" inputmode="url" placeholder="https://www.instagram.com/reel/..." autocomplete="off"><button class="paste" id="paste">چسباندن</button></div><button class="primary" id="go">↓　 دریافت فایل</button><div class="status" id="status"></div><div class="results" id="results"></div><p class="hint">فقط لینک محتوای عمومی و قابل‌دسترسی را وارد کن. برای ذخیره، حق صاحب اثر را رعایت کن.</p></section>
 <h3 class="section">ساده و کاربردی</h3><section class="features"><div class="feature"><i>▶</i><span>دانلود ریلز</span></div><div class="feature"><i>▧</i><span>عکس و ویدئو</span></div><div class="feature"><i>↧</i><span>ذخیره در گوشی</span></div></section>
-<div class="notice">برای فعال شدن دریافت فایل، آدرس یک سرویس Cobalt شخصی یا مجاز را در تنظیمات وارد کن. این برنامه به حساب اینستاگرام یا رمز عبورت نیاز ندارد.</div>
-<section class="card settings" id="settings"><label class="fieldlabel" for="api">آدرس سرویس دانلود (Cobalt API)</label><input id="api" placeholder="https://your-cobalt-server.example"><button id="saveApi">ذخیره آدرس سرویس</button><p class="hint">آدرس باید متعلق به نمونه‌ای باشد که خودت میزبانی می‌کنی یا اجازه استفاده از آن را داری. نمونه عمومی api.cobalt.tools برای استفاده برنامه‌های ثالث در نظر گرفته نشده است.</p></section>
+<div class="notice">موتور yt-dlp با Python مستقیماً داخل برنامه اجرا می‌شود؛ سرور جداگانه لازم نیست. فقط محتوای عمومی و قابل‌دسترسی پشتیبانی می‌شود. اینستاگرام ممکن است بعضی درخواست‌های بدون ورود را مسدود کند.</div>
+
 <footer class="foot">INSTASAVE · نسخه ۱.۰<br>ساخته‌شده برای ذخیره محتوای عمومی با رعایت حقوق سازندگان</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const apiKey='instasave_cobalt_api';
-let api=localStorage.getItem(apiKey)||'';
-$('api').value=api;
-$('settingsBtn').onclick=()=>$('settings').classList.toggle('show');
-$('saveApi').onclick=()=>{api=$('api').value.trim().replace(/\/+$/,'');localStorage.setItem(apiKey,api);show('آدرس سرویس ذخیره شد.','ok');$('settings').classList.remove('show')};
-$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText()}catch(e){show('اجازه دسترسی به کلیپ‌بورد داده نشد؛ لینک را دستی وارد کن.','error')}};
+$('paste').onclick=async()=>{try{$('url').value=await navigator.clipboard.readText()}catch(e){show('اجازه کلیپ‌بورد داده نشد؛ لینک را دستی وارد کن.','error')}};
 function show(msg,type=''){const el=$('status');el.textContent=msg;el.className='status show '+type}
 function validInstagram(u){try{const x=new URL(u);return ['instagram.com','www.instagram.com','m.instagram.com'].includes(x.hostname)&&/^\/(p|reel|reels|tv)\//.test(x.pathname)}catch(e){return false}}
-function addItem(url,name,type){const row=document.createElement('div');row.className='item';const ico=document.createElement('div');ico.className='thumb';ico.textContent=type==='photo'?'▧':'▶';const info=document.createElement('div');info.className='iteminfo';const b=document.createElement('b');b.textContent=type==='photo'?'تصویر آماده ذخیره':'ویدئو آماده ذخیره';const small=document.createElement('small');small.textContent=name||'فایل اینستاگرام';info.append(b,small);const btn=document.createElement('button');btn.className='save';btn.textContent='ذخیره';btn.onclick=()=>{if(window.InstaSave&&InstaSave.download)InstaSave.download(url,name||'instasave-file');else window.open(url,'_blank')};row.append(ico,info,btn);$('results').append(row)}
-$('go').onclick=async()=>{
+function addItem(item){
+ const row=document.createElement('div');row.className='item';
+ const ico=document.createElement('div');ico.className='thumb';ico.textContent=item.ext==='jpg'||item.ext==='jpeg'?'▧':'▶';
+ const info=document.createElement('div');info.className='iteminfo';
+ const b=document.createElement('b');b.textContent=item.title||'فایل آماده ذخیره';
+ const small=document.createElement('small');small.textContent=(item.ext||'media').toUpperCase()+' · '+(item.size||'اندازه نامشخص');
+ info.append(b,small);
+ const btn=document.createElement('button');btn.className='save';btn.textContent='ذخیره';
+ btn.onclick=()=>InstaSave.download(item.url,item.filename||'instasave-media.'+(item.ext||'mp4'),JSON.stringify(item.headers||{}));
+ row.append(ico,info,btn);$('results').append(row);
+}
+$('go').onclick=()=>{
  const url=$('url').value.trim();$('results').innerHTML='';
  if(!validInstagram(url)){show('لینک معتبر یک پست یا ریلز اینستاگرام وارد کن.','error');return}
- if(!api){show('هنوز سرویس دانلود تنظیم نشده. از ⚙ آدرس Cobalt API مجاز خودت را وارد کن.','error');$('settings').classList.add('show');return}
- const btn=$('go');btn.disabled=true;btn.textContent='در حال بررسی لینک...';show('در حال ارتباط با سرویس دانلود…');
- try{
-  const response=await fetch(api+'/',{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify({url,videoQuality:'1080',filenameStyle:'basic'})});
-  const data=await response.json();
-  if(!response.ok||data.status==='error')throw new Error(data.error?.code||'سرویس نتوانست فایل را دریافت کند.');
-  if(data.status==='tunnel'||data.status==='redirect'){addItem(data.url,data.filename,'video');show('فایل آماده است. روی «ذخیره» بزن.','ok')}
-  else if(data.status==='picker'&&Array.isArray(data.picker)){data.picker.forEach((x,i)=>addItem(x.url,'فایل '+(i+1),x.type));show('چند فایل پیدا شد؛ مورد دلخواهت را ذخیره کن.','ok')}
-  else throw new Error('این نوع پاسخ سرویس هنوز پشتیبانی نمی‌شود.');
- }catch(e){show('خطا: '+(e.message||'ارتباط برقرار نشد')+' — آدرس سرویس و دسترسی اینترنت را بررسی کن.','error')}
- finally{btn.disabled=false;btn.textContent='↓　 دریافت فایل'}
+ if(!window.InstaSave){show('موتور دانلود در دسترس نیست.','error');return}
+ const btn=$('go');btn.disabled=true;btn.textContent='در حال استخراج...';show('Python و yt-dlp در حال بررسی لینک هستند؛ ممکن است کمی طول بکشد.');
+ setTimeout(()=>{
+  try{
+   const raw=InstaSave.extract(url);const data=JSON.parse(raw);
+   if(data.error)throw new Error(data.error);
+   const items=Array.isArray(data.items)?data.items:[data];
+   items.filter(x=>x.url).forEach(addItem);
+   if(!items.some(x=>x.url))throw new Error('فایل قابل دانلود پیدا نشد.');
+   show('فایل پیدا شد. برای ذخیره روی دکمهٔ هر مورد بزن.','ok');
+  }catch(e){show('دانلود انجام نشد: '+(e.message||'خطای ناشناخته')+'\nممکن است اینستاگرام دسترسی بدون ورود را محدود کرده باشد.','error')}
+  finally{btn.disabled=false;btn.textContent='↓　 دریافت فایل'}
+ },80);
 };
 </script></body></html>
