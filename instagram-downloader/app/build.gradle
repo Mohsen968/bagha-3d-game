@@ -1,12 +1,24 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
 android {
     namespace 'com.mohsen.instasave'
     compileSdk 35
     defaultConfig {
         applicationId 'com.mohsen.instasave'
-        minSdk 23
+        minSdk 24
         targetSdk 28
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+    }
+}
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        pip {
+            install "yt-dlp"
+        }
     }
 }
