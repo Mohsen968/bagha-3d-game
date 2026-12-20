@@ -1,0 +1,17 @@
+[project]
+title = Bagha 3D
+version = 0.1.0
+
+[bootstrap]
+main_collection = /main/main.collection
+
+[display]
+width = 960
+height = 540
+high_dpi = 1
+
+[input]
+game_binding = /input/game.input_binding
+
+[physics]
+type = 3D
