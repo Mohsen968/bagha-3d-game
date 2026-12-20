@@ -1,0 +1,36 @@
+local function set_action(self, action_id, value)
+    if action_id == hash("move_up") then
+        self.move_y = value and 1 or 0
+    elseif action_id == hash("move_down") then
+        self.move_y = value and -1 or 0
+    elseif action_id == hash("move_left") then
+        self.move_x = value and -1 or 0
+    elseif action_id == hash("move_right") then
+        self.move_x = value and 1 or 0
+    elseif action_id == hash("fire") and value then
+        self.shots = self.shots + 1
+        print("Shot fired: " .. self.shots)
+    end
+end
+
+function init(self)
+    msg.post(".", "acquire_input_focus")
+    self.move_x = 0
+    self.move_y = 0
+    self.shots = 0
+    self.elapsed = 0
+    print("Bagha 3D prototype initialized")
+end
+
+function update(self, dt)
+    self.elapsed = self.elapsed + dt
+    -- Movement and combat systems will be connected to the 3D player entity next.
+end
+
+function on_input(self, action_id, action)
+    if action_id == hash("move_up") or action_id == hash("move_down")
+    or action_id == hash("move_left") or action_id == hash("move_right")
+    or action_id == hash("fire") then
+        set_action(self, action_id, action.pressed or action.released)
+    end
+end
