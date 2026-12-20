@@ -1,55 +1,36 @@
 name: Build Bagha 3D
-
 on:
-  workflow_dispatch:
   push:
     branches: [main]
-
+  workflow_dispatch:
 permissions:
   contents: read
-
 jobs:
-  build:
-    name: Build ${{ matrix.target }}
+  android:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: html5
-            platform: wasm-web
-            output: build/html5
-          - target: android
-            platform: armv7-android
-            output: build/android
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 25
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '25'
-
-      - name: Download Defold Bob
-        run: |
-          curl -L --fail --retry 3 \
-            https://github.com/defold/defold/releases/latest/download/bob.jar \
-            -o bob.jar
-
-      - name: Resolve and build
-        run: |
-          java -jar bob.jar --platform ${{ matrix.platform }} resolve build
-
-      - name: Bundle target
-        run: |
-          java -jar bob.jar --platform ${{ matrix.platform }} \
-            --bundle-output ${{ matrix.output }} bundle
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: bagha-3d-${{ matrix.target }}
-          path: ${{ matrix.output }}
-          if-no-files-found: error
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bagha-3d-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd web && zip -r ../bagha-3d-html5.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bagha-3d-html5
+          path: bagha-3d-html5.zip
